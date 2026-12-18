@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Atelier Verre et Fils
+Référence : FACT-2027-001
+Date d'émission : 04/04/2027
+Montant HT : 587,50 €
+TVA (20 %) : 117,50 €
+Montant total TTC : 705,00 €
+Échéance de paiement : 30 jours

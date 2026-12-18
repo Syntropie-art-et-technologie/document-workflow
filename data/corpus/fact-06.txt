@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Bois et Compagnie
+Référence : FACT-2027-006
+Date d'émission : 09/04/2027
+Montant HT : 1 275,00 €
+TVA (20 %) : 255,00 €
+Montant total TTC : 1 530,00 €
+Échéance de paiement : 30 jours

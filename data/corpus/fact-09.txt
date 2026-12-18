@@ -1,0 +1,8 @@
+Facture
+
+Fournisseur : Galerie Services
+Date d'émission : 12/04/2027
+Montant HT : 1 687,50 €
+TVA (20 %) : 337,50 €
+Montant total TTC : 2 025,00 €
+Échéance de paiement : 30 jours

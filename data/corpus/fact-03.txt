@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Transports Alizé
+Référence : FACT-2027-003
+Date d'émission : 06/04/2027
+Montant HT : 862,50 €
+TVA (20 %) : 172,50 €
+Montant total TTC : 1 035,00 €
+Échéance de paiement : 30 jours

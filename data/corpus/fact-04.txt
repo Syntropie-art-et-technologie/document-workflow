@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Imprimerie du Centre
+Référence : FACT-2027-004
+Date d'émission : 07/04/2027
+Montant HT : 1 000,00 €
+TVA (20 %) : 200,00 €
+Montant total TTC : 1 200,00 €
+Échéance de paiement : 30 jours

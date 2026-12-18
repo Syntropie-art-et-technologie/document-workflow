@@ -1,0 +1,34 @@
+{
+  "total_fichiers": 70,
+  "contenus_uniques": 66,
+  "anomalies": {
+    "doublons": [
+      "cand-05b-copie.txt",
+      "conv-03b-copie.txt",
+      "fact-07b-copie.txt",
+      "dev-02b-copie.txt"
+    ],
+    "dates_manquantes": [
+      "cand-04.txt",
+      "dev-06.txt",
+      "rap-02.txt"
+    ],
+    "montants_incoherents": [
+      "fact-02.txt",
+      "fact-05.txt",
+      "fact-12.txt"
+    ],
+    "references_absentes": [
+      "cand-11.txt",
+      "conv-05.txt",
+      "fact-09.txt",
+      "dev-03.txt",
+      "rap-04.txt"
+    ],
+    "difficiles_a_classifier": [
+      "note-01.txt",
+      "note-02.txt",
+      "note-03.txt"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Sono Plus Location
+Référence : FACT-2027-005
+Date d'émission : 08/04/2027
+Montant HT : 1 137,50 €
+TVA (20 %) : 227,50 €
+Montant total TTC : 1 415,00 €
+Échéance de paiement : 30 jours

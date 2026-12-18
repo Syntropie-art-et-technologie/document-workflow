@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Fer et Forme
+Référence : FACT-2027-013
+Date d'émission : 16/04/2027
+Montant HT : 2 237,50 €
+TVA (20 %) : 447,50 €
+Montant total TTC : 2 685,00 €
+Échéance de paiement : 30 jours

@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Papeterie Moderne
+Référence : FACT-2027-012
+Date d'émission : 15/04/2027
+Montant HT : 2 100,00 €
+TVA (20 %) : 420,00 €
+Montant total TTC : 2 570,00 €
+Échéance de paiement : 30 jours

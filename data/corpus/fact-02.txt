@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Studio Lumen SARL
+Référence : FACT-2027-002
+Date d'émission : 05/04/2027
+Montant HT : 725,00 €
+TVA (20 %) : 145,00 €
+Montant total TTC : 920,00 €
+Échéance de paiement : 30 jours

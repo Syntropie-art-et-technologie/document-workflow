@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Éditions Parallèles
+Référence : FACT-2027-007
+Date d'émission : 10/04/2027
+Montant HT : 1 412,50 €
+TVA (20 %) : 282,50 €
+Montant total TTC : 1 695,00 €
+Échéance de paiement : 30 jours

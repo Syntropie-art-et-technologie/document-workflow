@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Menuiserie Fabre
+Référence : FACT-2027-010
+Date d'émission : 13/04/2027
+Montant HT : 1 825,00 €
+TVA (20 %) : 365,00 €
+Montant total TTC : 2 190,00 €
+Échéance de paiement : 30 jours

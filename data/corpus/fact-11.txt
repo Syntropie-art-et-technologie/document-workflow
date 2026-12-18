@@ -1,0 +1,9 @@
+Facture
+
+Fournisseur : Lumière et Scène
+Référence : FACT-2027-011
+Date d'émission : 14/04/2027
+Montant HT : 1 962,50 €
+TVA (20 %) : 392,50 €
+Montant total TTC : 2 355,00 €
+Échéance de paiement : 30 jours
