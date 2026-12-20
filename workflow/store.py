@@ -1,8 +1,14 @@
-"""Persistance SQLite : dossiers et journal des opérations.
+"""Persistance SQLite : dossiers, journal des opérations, tentatives.
 
-Chaque modification d'un dossier (import, correction, approbation,
-rejet) est enregistrée dans le journal avec date, acteur, état
-précédent et état nouveau : la décision humaine reste traçable.
+Les dossiers sont uniques par empreinte SHA-256 : un document déjà
+importé ne crée jamais un second dossier. Chaque tentative
+d'importation — création comme doublon — est enregistrée dans la
+table `tentatives_import`, séparée du registre des dossiers : le
+registre compte les dossiers uniques, le journal des tentatives
+compte les passages. Chaque modification d'un dossier (correction,
+approbation, rejet) est enregistrée dans le journal avec date,
+acteur, état précédent et état nouveau : la décision humaine reste
+traçable.
 """
 import json
 import sqlite3
@@ -29,6 +35,17 @@ CREATE TABLE IF NOT EXISTS journal (
     ancienne_valeur TEXT,
     nouvelle_valeur TEXT
 );
+CREATE TABLE IF NOT EXISTS tentatives_import (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    horodatage TEXT NOT NULL,
+    acteur TEXT NOT NULL,
+    fichier TEXT NOT NULL,
+    empreinte TEXT NOT NULL,
+    dossier_id INTEGER NOT NULL REFERENCES dossiers(id),
+    issue TEXT NOT NULL CHECK (issue IN ('cree', 'doublon'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dossiers_empreinte
+    ON dossiers (empreinte);
 """
 
 
@@ -67,6 +84,19 @@ class Store:
         dossier_id = cur.lastrowid
         self.journaliser(dossier_id, acteur, "import", nouvelle=categorie)
         return dossier_id
+
+    def enregistrer_tentative(self, fichier, empreinte, acteur, dossier_id,
+                              issue):
+        self.db.execute(
+            "INSERT INTO tentatives_import (horodatage, acteur, fichier,"
+            " empreinte, dossier_id, issue) VALUES (?,?,?,?,?,?)",
+            (_maintenant(), acteur, fichier, empreinte, dossier_id, issue))
+        self.db.commit()
+
+    def tentatives(self):
+        rows = self.db.execute(
+            "SELECT * FROM tentatives_import ORDER BY id").fetchall()
+        return [dict(r) for r in rows]
 
     def par_empreinte(self, empreinte):
         row = self.db.execute(

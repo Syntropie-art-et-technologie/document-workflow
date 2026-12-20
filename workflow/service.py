@@ -2,8 +2,9 @@
 
 Règles de supervision :
 - un dossier portant des alertes non résolues ne peut pas être approuvé ;
-- un doublon (même empreinte SHA-256) est signalé, jamais fusionné
-  en silence ;
+- un doublon (même empreinte SHA-256) est signalé dans le journal des
+  tentatives d'importation, jamais fusionné en silence, et ne crée
+  aucun second dossier : le registre compte les dossiers uniques ;
 - l'export administratif ne contient que les dossiers validés par
   un humain.
 """
@@ -72,22 +73,28 @@ def controler(categorie, champs):
 def importer(store, chemin, acteur="systeme"):
     """Importe un document et crée son dossier. Retourne (dossier, cree).
 
-    Un fichier déjà importé (même empreinte) crée un dossier signalé
-    comme doublon du premier, jamais un second dossier propre.
+    Les dossiers sont uniques par empreinte SHA-256 : un fichier déjà
+    importé (même empreinte) ne crée aucun second dossier. La tentative
+    est enregistrée dans le journal des tentatives d'importation avec
+    l'issue « doublon », et la fonction retourne le dossier existant.
     """
-    texte = lire_document(chemin)
     with open(chemin, "rb") as f:
         empreinte = hashlib.sha256(f.read()).hexdigest()
+    fichier = os.path.basename(chemin)
+    existant = store.par_empreinte(empreinte)
+    if existant is not None:
+        store.enregistrer_tentative(fichier, empreinte, acteur,
+                                    existant["id"], "doublon")
+        return existant, False
+    texte = lire_document(chemin)
     categorie, _scores = classify.classifier(texte)
     champs = extract.extraire(texte)
     alertes = controler(categorie, champs)
-    existant = store.par_empreinte(empreinte)
-    if existant is not None:
-        alertes.append(f"doublon_de:{existant['id']}")
     dossier_id = store.ajouter_dossier(
-        os.path.basename(chemin), empreinte, categorie, champs, alertes,
-        acteur=acteur)
-    return store.obtenir(dossier_id), existant is None
+        fichier, empreinte, categorie, champs, alertes, acteur=acteur)
+    store.enregistrer_tentative(fichier, empreinte, acteur, dossier_id,
+                                "cree")
+    return store.obtenir(dossier_id), True
 
 
 def approuver(store, dossier_id, acteur):
@@ -148,4 +155,8 @@ def statistiques(store):
             stats["par_statut"].get(d["statut"], 0) + 1
         if d["alertes"]:
             stats["avec_alertes"] += 1
+    tentatives = store.tentatives()
+    stats["tentatives_import"] = len(tentatives)
+    stats["doublons_signales"] = sum(
+        1 for t in tentatives if t["issue"] == "doublon")
     return stats

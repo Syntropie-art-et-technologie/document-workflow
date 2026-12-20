@@ -1,10 +1,12 @@
 """Tests minimaux de document-workflow (spec §2.6).
 
-Couverture : import valide, doublon par empreinte, montant français en
-centimes exacts, date absente, correction journalisée, approbation
-bloquée d'un dossier incomplet, export limité aux dossiers validés,
-fichier invalide en erreur contrôlée, import PDF textuel, et contrôle
-du corpus complet contre expected-results.json.
+Couverture : import valide, doublon par empreinte (aucun second
+dossier créé, tentative journalisée), réimport triple du corpus
+complet sans croissance du registre, montant français en centimes
+exacts, date absente, correction journalisée, approbation bloquée
+d'un dossier incomplet, export limité aux dossiers validés, fichier
+invalide en erreur contrôlée, import PDF textuel, et contrôle du
+corpus complet contre expected-results.json.
 """
 import json
 import os
@@ -61,11 +63,18 @@ class TestImport(Base):
 
     def test_import_meme_fichier_deux_fois(self):
         chemin = self.ecrire("facture.txt", FACTURE_OK)
-        service.importer(self.store, chemin)
+        premier, _ = service.importer(self.store, chemin)
         dossier, nouveau = service.importer(self.store, chemin)
         self.assertFalse(nouveau)
-        self.assertTrue(any(a.startswith("doublon_de:")
-                            for a in dossier["alertes"]))
+        # Aucun second dossier : le registre compte les dossiers uniques.
+        self.assertEqual(dossier["id"], premier["id"])
+        self.assertEqual(len(self.store.tous()), 1)
+        # La tentative est journalisée comme doublon du dossier existant.
+        tentatives = self.store.tentatives()
+        self.assertEqual(len(tentatives), 2)
+        self.assertEqual(tentatives[0]["issue"], "cree")
+        self.assertEqual(tentatives[1]["issue"], "doublon")
+        self.assertEqual(tentatives[1]["dossier_id"], premier["id"])
 
     def test_montant_francais_centimes_exacts(self):
         self.assertEqual(extract.parse_montant_centimes("1 250,00 €"), 125000)
@@ -150,13 +159,18 @@ class TestCorpus(unittest.TestCase):
             for nom in fichiers:
                 service.importer(store, os.path.join(CORPUS, nom))
             dossiers = store.tous()
-            self.assertEqual(len(dossiers), attendus["total_fichiers"])
+            # Le registre compte les dossiers uniques : 70 fichiers,
+            # 66 contenus distincts, 4 tentatives en doublon.
+            self.assertEqual(len(dossiers), attendus["contenus_uniques"])
             par_fichier = {d["fichier"]: d for d in dossiers}
             an = attendus["anomalies"]
+            tentatives = {t["fichier"]: t for t in store.tentatives()}
+            self.assertEqual(len(tentatives), attendus["total_fichiers"])
             for nom in an["doublons"]:
-                self.assertTrue(
-                    any(a.startswith("doublon_de:")
-                        for a in par_fichier[nom]["alertes"]), nom)
+                self.assertEqual(tentatives[nom]["issue"], "doublon", nom)
+                original = nom.replace("b-copie", "")
+                self.assertEqual(tentatives[nom]["dossier_id"],
+                                 par_fichier[original]["id"], nom)
             for nom in an["dates_manquantes"]:
                 self.assertIn("champ_manquant:date",
                               par_fichier[nom]["alertes"], nom)
@@ -171,7 +185,33 @@ class TestCorpus(unittest.TestCase):
                 self.assertEqual(par_fichier[nom]["categorie"],
                                  "indetermine", nom)
             stats = service.statistiques(store)
-            self.assertEqual(stats["total"], 70)
+            self.assertEqual(stats["total"], attendus["contenus_uniques"])
+            self.assertEqual(stats["tentatives_import"],
+                             attendus["total_fichiers"])
+            self.assertEqual(stats["doublons_signales"],
+                             len(an["doublons"]))
+        finally:
+            store.fermer()
+            tmp.cleanup()
+
+    def test_reimport_triple_du_corpus_sans_croissance(self):
+        with open(ATTENDUS, encoding="utf-8") as f:
+            attendus = json.load(f)
+        tmp = tempfile.TemporaryDirectory()
+        store = Store(os.path.join(tmp.name, "corpus.db"))
+        try:
+            fichiers = sorted(os.listdir(CORPUS))
+            for _ in range(3):
+                for nom in fichiers:
+                    service.importer(store, os.path.join(CORPUS, nom))
+            self.assertEqual(len(store.tous()),
+                             attendus["contenus_uniques"])
+            stats = service.statistiques(store)
+            self.assertEqual(stats["tentatives_import"],
+                             3 * attendus["total_fichiers"])
+            self.assertEqual(
+                stats["doublons_signales"],
+                3 * attendus["total_fichiers"] - attendus["contenus_uniques"])
         finally:
             store.fermer()
             tmp.cleanup()

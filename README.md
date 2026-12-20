@@ -20,7 +20,7 @@ Il prolonge l'agent documentaire du laboratoire : l'agent existant *répond* aux
 3. **Extraction structurée** — noms, organismes, dates (normalisées ISO), montants (en centimes entiers, sans erreur d'arrondi), références, disciplines, avec provenance par lignes étiquetées.
 4. **Contrôle de complétude** — champs manquants par catégorie, montants incohérents (HT + TVA ≠ TTC), doublons par empreinte SHA-256.
 5. **Validation humaine** — correction, approbation ou rejet par un acteur nommé ; l'approbation d'un dossier portant des alertes non résolues est **bloquée**.
-6. **Journal des opérations** — chaque import, correction et changement de statut est enregistré avec date, acteur, ancienne et nouvelle valeur.
+6. **Journal des opérations** — chaque correction et changement de statut est enregistré avec date, acteur, ancienne et nouvelle valeur ; chaque tentative d'importation (création ou doublon) est enregistrée dans un journal séparé, le registre ne comptant que les dossiers uniques par empreinte.
 7. **Export administratif** — registre CSV et JSON des seuls dossiers validés.
 
 ### Architecture
@@ -58,7 +58,7 @@ python cli.py --db demo.db export sortie
 python -m unittest discover -s tests
 ```
 
-Le corpus d'exemple est celui de **La Traverse des Brumes**, institution culturelle fictive : 70 documents du programme de résidences « Matières instables — 2027 », avec des anomalies contrôlées (4 doublons, 3 dates manquantes, 3 montants incohérents, 5 références absentes, 3 documents difficiles à classifier) décrites dans `data/expected-results.json`. Résultat de la démonstration : 70 dossiers importés, 18 avec alertes — exactement les anomalies prévues.
+Le corpus d'exemple est celui de **La Traverse des Brumes**, institution culturelle fictive : 70 documents du programme de résidences « Matières instables — 2027 », avec des anomalies contrôlées (4 doublons, 3 dates manquantes, 3 montants incohérents, 5 références absentes, 3 documents difficiles à classifier) décrites dans `data/expected-results.json`. Résultat de la démonstration : 70 documents traités, 66 dossiers uniques au registre, 14 avec alertes, et 4 tentatives en doublon consignées au journal des tentatives d'importation — exactement les anomalies prévues. Réimporter le corpus entier laisse le registre à 66 dossiers : chaque tentative supplémentaire s'ajoute au journal, jamais au registre.
 
 API HTTP optionnelle :
 
